@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>速降发片极简入口</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-elevated: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --danger: #f87171;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 0;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .badge-local {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .section-label .hint {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Mode Pill Toggle */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 12px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.1s ease;
+      line-height: 1.25;
+      min-height: 48px;
+    }
+
+    .mode-btn:active {
+      transform: scale(0.98);
+    }
+
+    .mode-btn.active-a {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.35);
+    }
+
+    .mode-btn.active-b {
+      background: #0d9488;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(13, 148, 136, 0.35);
+    }
+
+    .mode-banner {
+      font-size: 12.5px;
+      line-height: 1.45;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .mode-banner.track-a {
+      background: var(--accent-soft);
+      border-color: rgba(249, 115, 22, 0.35);
+      color: #fed7aa;
+    }
+
+    .mode-banner.track-b {
+      background: var(--teal-soft);
+      border-color: rgba(45, 212, 191, 0.35);
+      color: #99f6e4;
+    }
+
+    .track-b-fields {
+      display: none;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .track-b-fields.visible {
+      display: grid;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field-input::placeholder {
+      color: #64748b;
+    }
+
+    .field-input:focus {
+      border-color: var(--teal);
+    }
+
+    /* Quick Chips */
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fdba74;
+      font-weight: 600;
+    }
+
+    /* Textarea */
+    .note-box {
+      width: 100%;
+      min-height: 116px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .note-box::placeholder {
+      color: #64748b;
+    }
+
+    .note-box:focus {
+      border-color: var(--accent);
+    }
+
+    /* Checkbox Row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      cursor: pointer;
+      min-height: 48px;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .check-row span {
+      font-size: 14px;
+      color: #e2e8f0;
+      line-height: 1.35;
+    }
+
+    /* Primary Action Button */
+    .actions-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      min-height: 58px;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.32);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+      filter: brightness(0.95);
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      min-height: 58px;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:active {
+      background: var(--surface-elevated);
+    }
+
+    /* Collapsible Live Preview */
+    .preview-toggle {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 2px 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .preview-toggle .chevron {
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .preview-toggle[aria-expanded="true"] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .preview-body {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .preview-body.open {
+      display: block;
+    }
+
+    .preview-pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    /* History */
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-clear {
+      appearance: none;
+      background: transparent;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .history-clear:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .history-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .tag-track {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .tag-track.a {
+      background: var(--accent-soft);
+      color: #fdba74;
+    }
+
+    .tag-track.b {
+      background: var(--teal-soft);
+      color: #99f6e4;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .history-text {
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-restore {
+      appearance: none;
+      flex-shrink: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: #f1f5f9;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Footer Quick Links */
+    .footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .footer-link {
+      font-size: 12.5px;
+      color: #94a3b8;
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .footer-link:hover,
+    .footer-link:active {
+      color: #f8fafc;
+      border-color: #64748b;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #10b981;
+      color: #052e16;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: #ef4444;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>速降发片极简入口</h1>
+        <p>直导纠错 · 挖盲区 · 单链因果 · FT-C15–C24</p>
+      </div>
+      <span class="badge-local">纯本地 · 无云端</span>
+    </header>
+
+    <!-- Mode Toggle -->
+    <section class="card" aria-label="分析模式">
+      <div class="mode-switch" role="tablist" aria-label="选择车手轨道">
+        <button type="button" id="btnTrackA" class="mode-btn active-a" role="tab" aria-selected="true">
+          我本人（Track A）
+        </button>
+        <button type="button" id="btnTrackB" class="mode-btn" role="tab" aria-selected="false">
+          别人/客户（Track B）
+        </button>
+      </div>
+
+      <div id="modeBanner" class="mode-banner track-a">
+        已标记为邵吉本人自测，自动附带 <strong>[巩固中｜未成肌肉记忆]</strong> 提醒，避免提前划掉未定型动作。
+      </div>
+
+      <div id="trackBFields" class="track-b-fields">
+        <input id="riderWeight" class="field-input" type="text" inputmode="decimal" placeholder="体重 kg（选填）" aria-label="车手体重 kg" />
+        <input id="riderBike" class="field-input" type="text" placeholder="车型/避震（选填）" aria-label="车手车型与避震" />
+      </div>
+    </section>
+
+    <!-- Quick Chips -->
+    <section class="card" aria-label="路段与问题标签">
+      <div class="section-label">
+        <span>路段 / 问题快选</span>
+        <span class="hint">可多选，不选也行</span>
+      </div>
+      <div class="chips-grid" id="chipsGrid">
+        <button type="button" class="chip" data-tag="乱石">乱石</button>
+        <button type="button" class="chip" data-tag="弯墙">弯墙</button>
+        <button type="button" class="chip" data-tag="五连弯">五连弯</button>
+        <button type="button" class="chip" data-tag="陡坡">陡坡</button>
+        <button type="button" class="chip" data-tag="飞包/落差">飞包/落差</button>
+        <button type="button" class="chip" data-tag="摔车">摔车</button>
+        <button type="button" class="chip" data-tag="手酸/锁臂">手酸/锁臂</button>
+        <button type="button" class="chip" data-tag="早刹/拖刹">早刹/拖刹</button>
+        <button type="button" class="chip" data-tag="走线偏">走线偏</button>
+      </div>
+    </section>
+
+    <!-- Casual Note + 45 MiB Flag -->
+    <section class="card" aria-label="随手备注">
+      <div class="section-label">
+        <span>语音 / 随手写两句</span>
+        <span class="hint" id="charCount">0 字</span>
+      </div>
+      <textarea
+        id="noteInput"
+        class="note-box"
+        placeholder="按手机语音转文字直接说两句（不用写格式）..."
+      ></textarea>
+
+      <label class="check-row" for="largeFileCheck">
+        <input type="checkbox" id="largeFileCheck" />
+        <span>对比片/原片超过 45 MiB（提醒 AI 按关键帧处理）</span>
+      </label>
+    </section>
+
+    <!-- Primary CTA -->
+    <div class="actions-row">
+      <button type="button" id="copyBtn" class="btn-primary">一键生成并复制</button>
+      <button type="button" id="resetBtn" class="btn-ghost">清空</button>
+    </div>
+
+    <!-- Collapsible Live Preview (folded by default) -->
+    <section class="card" aria-label="指令预览">
+      <button type="button" id="previewToggle" class="preview-toggle" aria-expanded="false" aria-controls="previewBody">
+        <span>预览生成的指令（默认折叠）</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div id="previewBody" class="preview-body">
+        <pre id="previewPre" class="preview-pre"></pre>
+      </div>
+    </section>
+
+    <!-- Local-only History -->
+    <section class="card" aria-label="本机最近记录">
+      <div class="history-header">
+        <div class="section-label" style="gap: 8px;">
+          <span>最近 5 条记录</span>
+          <span class="hint">仅存本机，不上云</span>
+        </div>
+        <button type="button" id="clearHistoryBtn" class="history-clear">清空记录</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+
+    <!-- Compact Footer Links -->
+    <footer class="footer">
+      <nav class="footer-links" aria-label="常用文档入口">
+        <a class="footer-link" href="https://docs.google.com/document/d/1BVi71EztAsUnf4Jsu8IF5Jl6-f08h53QMFKlhc64yCs/edit" target="_blank" rel="noopener noreferrer">训练总档（文档版）</a>
+        <a class="footer-link" href="https://docs.google.com/document/d/14JuZX9ztheBTX-OMLHD_2enRgNQz-_1iRH3_jZ_3_74/edit" target="_blank" rel="noopener noreferrer">AI 专用手册</a>
+        <a class="footer-link" href="https://drive.google.com/drive/folders/1LZ6blb88IG1wtuKoVckmMjBWjjU-rbuT" target="_blank" rel="noopener noreferrer">待删除归档</a>
+      </nav>
+      <p class="footer-note">零后端 · 零 API 密钥 · 单文件可离线使用</p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'dh_quick_entry_history_v1';
+      const MAX_HISTORY = 5;
+
+      const state = {
+        mode: 'A', // 'A' = Shaoji self, 'B' = client/other rider
+        tags: [],
+        note: '',
+        largeFile: false,
+        riderWeight: '',
+        riderBike: ''
+      };
+
+      const btnTrackA = document.getElementById('btnTrackA');
+      const btnTrackB = document.getElementById('btnTrackB');
+      const modeBanner = document.getElementById('modeBanner');
+      const trackBFields = document.getElementById('trackBFields');
+      const riderWeightEl = document.getElementById('riderWeight');
+      const riderBikeEl = document.getElementById('riderBike');
+      const chipsGrid = document.getElementById('chipsGrid');
+      const noteInput = document.getElementById('noteInput');
+      const charCount = document.getElementById('charCount');
+      const largeFileCheck = document.getElementById('largeFileCheck');
+      const copyBtn = document.getElementById('copyBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const previewToggle = document.getElementById('previewToggle');
+      const previewBody = document.getElementById('previewBody');
+      const previewPre = document.getElementById('previewPre');
+      const historyList = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+
+      function showToast(msg, isError) {
+        toastEl.textContent = msg;
+        toastEl.classList.toggle('error', Boolean(isError));
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      function buildPrompt() {
+        const lines = [];
+        lines.push('请按我的《速降 AI 专用手册》流程分析这段速降视频（直接全量导入，不做盲测/增量拆分）。');
+        lines.push('你的核心任务是纠错 + 挖盲区，严禁复述我的原话当结论；用单链因果讲清主因，分开输出【已说对的】与【漏看/判断偏的隐藏点】。');
+        lines.push('');
+
+        if (state.mode === 'A') {
+          lines.push('【轨道】Track A｜邵吉本人自测');
+          lines.push('【巩固提醒】[巩固中｜未成肌肉记忆] 最近改好的动作未由我明确确认成肌肉记忆前，继续保留提醒，别提前划掉。');
+        } else {
+          lines.push('【轨道】Track B｜别人/客户单');
+          lines.push('【隔离硬规则】跨车手隔离：禁引邵吉本人车况与假设，也不要把本次车手信息混回邵吉总档。');
+          const w = state.riderWeight.trim();
+          const b = state.riderBike.trim();
+          if (w || b) {
+            lines.push(`【车手信息】体重=${w ? w + 'kg' : '未填'}｜车型/避震=${b || '未填'}`);
+          } else {
+            lines.push('【车手信息】体重/车型未填（如影响判断请单独列出需补问项）');
+          }
+        }
+
+        if (state.tags.length > 0) {
+          lines.push(`【路段/问题】${state.tags.join('、')}`);
+        }
+
+        const cleanNote = state.note.trim();
+        lines.push(`【我看到的/随手备注】${cleanNote || '（未填，请直接从第一帧全段扫查）'}`);
+
+        if (state.largeFile) {
+          lines.push('【视频体积提醒】对比片/原片超过 45 MiB：请先做关键帧抽检与 precheck，避免整段卡顿或漏帧。');
+        }
+
+        lines.push('');
+        lines.push('【必须执行的 FT-C15–C24 护栏】');
+        lines.push('1. 全段扫查（从第 1 帧起），不拿局部反例否掉全局问题；摔点/失误前先回溯 2–3m 小障碍与走线。');
+        lines.push('2. 查“僵硬/没动作”必逐帧查出段后 1–2 秒双肘外甩/单侧抬肘/直臂顶撑代偿（FT-C15）；直臂撑住别误判成正常倾倒，检查谷底滞留/抬脚跟漏力与静态低姿过度代偿。');
+        lines.push('3. 无手部特写或刹车声音证据，禁证实“一直在拖刹”，一律硬标 [不可观测] 或 [待测]（FT-C16）。');
+        lines.push('4. 每条结论带单帧/时间锚点并标注 [视频可见]/[实测]/[工程资料]/[待测]；禁编造角度、速度、指力、阻尼格数或胎压。');
+        lines.push('5. 主因未清禁挂避震/硬件假设（先技术后硬件）。');
+        lines.push('6. 大白话 1 秒可执行口令（FT-C24）：禁写玄学/比喻词，每条口令直接点名身体部位或车上位置，上山 1 秒内能做出来。');
+        lines.push('');
+        lines.push('【输出格式（≤1 页大白话）】①已说对的 ②漏看/判断偏的隐藏点（≤2 条主因，单链因果） ③1 条原理依据 ④1 个 3+3 单变量练习 + 1 秒口令 ⑤补拍/补测项。');
+
+        return lines.join('\n');
+      }
+
+      function syncUI() {
+        const isA = state.mode === 'A';
+        btnTrackA.className = 'mode-btn' + (isA ? ' active-a' : '');
+        btnTrackB.className = 'mode-btn' + (!isA ? ' active-b' : '');
+        btnTrackA.setAttribute('aria-selected', String(isA));
+        btnTrackB.setAttribute('aria-selected', String(!isA));
+
+        if (isA) {
+          modeBanner.className = 'mode-banner track-a';
+          modeBanner.innerHTML = '已标记为邵吉本人自测，自动附带 <strong>[巩固中｜未成肌肉记忆]</strong> 提醒，避免提前划掉未定型动作。';
+          trackBFields.classList.remove('visible');
+        } else {
+          modeBanner.className = 'mode-banner track-b';
+          modeBanner.innerHTML = '<strong>跨车手隔离：</strong>禁引邵吉本人车况与假设，独立分析本次车手。';
+          trackBFields.classList.add('visible');
+        }
+
+        const chipBtns = chipsGrid.querySelectorAll('.chip');
+        chipBtns.forEach((btn) => {
+          const tag = btn.dataset.tag;
+          btn.classList.toggle('selected', state.tags.includes(tag));
+        });
+
+        charCount.textContent = `${state.note.trim().length} 字`;
+        previewPre.textContent = buildPrompt();
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistory(items) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
+        } catch (e) {
+          // ignore storage quota errors silently
+        }
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${mm}-${dd} ${hh}:${mi}`;
+      }
+
+      function renderHistory() {
+        const items = loadHistory();
+        historyList.innerHTML = '';
+        clearHistoryBtn.disabled = items.length === 0;
+
+        if (items.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'history-empty';
+          li.textContent = '暂无本机记录（点「一键生成并复制」会自动保存最近 5 条）';
+          historyList.appendChild(li);
+          return;
+        }
+
+        items.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+
+          const top = document.createElement('div');
+          top.className = 'history-top';
+
+          const trackTag = document.createElement('span');
+          trackTag.className = 'tag-track ' + (item.mode === 'B' ? 'b' : 'a');
+          trackTag.textContent = item.mode === 'B' ? 'Track B' : 'Track A';
+
+          const timeEl = document.createElement('span');
+          timeEl.className = 'history-time';
+          timeEl.textContent = formatTime(item.ts);
+
+          top.appendChild(trackTag);
+          top.appendChild(timeEl);
+
+          if (Array.isArray(item.tags) && item.tags.length > 0) {
+            const tagsEl = document.createElement('span');
+            tagsEl.className = 'history-time';
+            tagsEl.textContent = '· ' + item.tags.join('/');
+            top.appendChild(tagsEl);
+          }
+
+          const textEl = document.createElement('div');
+          textEl.className = 'history-text';
+          const previewText = (item.note || '').trim() || (item.largeFile ? '超过45MiB关键帧标记' : '（无备注）');
+          textEl.textContent = previewText;
+
+          meta.appendChild(top);
+          meta.appendChild(textEl);
+
+          const restoreBtn = document.createElement('button');
+          restoreBtn.type = 'button';
+          restoreBtn.className = 'history-restore';
+          restoreBtn.textContent = '恢复';
+          restoreBtn.addEventListener('click', () => {
+            state.mode = item.mode === 'B' ? 'B' : 'A';
+            state.tags = Array.isArray(item.tags) ? [...item.tags] : [];
+            state.note = item.note || '';
+            state.largeFile = Boolean(item.largeFile);
+            state.riderWeight = item.riderWeight || '';
+            state.riderBike = item.riderBike || '';
+
+            noteInput.value = state.note;
+            largeFileCheck.checked = state.largeFile;
+            riderWeightEl.value = state.riderWeight;
+            riderBikeEl.value = state.riderBike;
+            syncUI();
+            showToast('已恢复该条记录');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          li.appendChild(meta);
+          li.appendChild(restoreBtn);
+          historyList.appendChild(li);
+        });
+      }
+
+      function addHistorySnapshot() {
+        const entry = {
+          ts: Date.now(),
+          mode: state.mode,
+          tags: [...state.tags],
+          note: state.note.trim(),
+          largeFile: state.largeFile,
+          riderWeight: state.mode === 'B' ? state.riderWeight.trim() : '',
+          riderBike: state.mode === 'B' ? state.riderBike.trim() : ''
+        };
+
+        const current = loadHistory();
+        const deduped = current.filter((it) => {
+          return !(
+            it.mode === entry.mode &&
+            it.note === entry.note &&
+            JSON.stringify(it.tags || []) === JSON.stringify(entry.tags) &&
+            Boolean(it.largeFile) === entry.largeFile &&
+            (it.riderWeight || '') === entry.riderWeight &&
+            (it.riderBike || '') === entry.riderBike
+          );
+        });
+        deduped.unshift(entry);
+        saveHistory(deduped.slice(0, MAX_HISTORY));
+        renderHistory();
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      async function copyPrompt() {
+        const text = buildPrompt();
+        let copied = false;
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (e) {
+            copied = fallbackCopy(text);
+          }
+        } else {
+          copied = fallbackCopy(text);
+        }
+
+        addHistorySnapshot();
+
+        if (copied) {
+          showToast('已复制，去对话框粘上视频直接发');
+        } else {
+          previewToggle.setAttribute('aria-expanded', 'true');
+          previewBody.classList.add('open');
+          showToast('自动复制受限，已展开预览请手动全选复制', true);
+        }
+      }
+
+      // Events
+      btnTrackA.addEventListener('click', () => {
+        state.mode = 'A';
+        syncUI();
+      });
+
+      btnTrackB.addEventListener('click', () => {
+        state.mode = 'B';
+        syncUI();
+      });
+
+      riderWeightEl.addEventListener('input', (e) => {
+        state.riderWeight = e.target.value;
+        syncUI();
+      });
+
+      riderBikeEl.addEventListener('input', (e) => {
+        state.riderBike = e.target.value;
+        syncUI();
+      });
+
+      chipsGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        const tag = btn.dataset.tag;
+        const idx = state.tags.indexOf(tag);
+        if (idx >= 0) {
+          state.tags.splice(idx, 1);
+        } else {
+          state.tags.push(tag);
+        }
+        syncUI();
+      });
+
+      noteInput.addEventListener('input', (e) => {
+        state.note = e.target.value;
+        syncUI();
+      });
+
+      largeFileCheck.addEventListener('change', (e) => {
+        state.largeFile = e.target.checked;
+        syncUI();
+      });
+
+      copyBtn.addEventListener('click', copyPrompt);
+
+      resetBtn.addEventListener('click', () => {
+        state.tags = [];
+        state.note = '';
+        state.largeFile = false;
+        state.riderWeight = '';
+        state.riderBike = '';
+        noteInput.value = '';
+        largeFileCheck.checked = false;
+        riderWeightEl.value = '';
+        riderBikeEl.value = '';
+        syncUI();
+        showToast('已清空当前输入');
+      });
+
+      previewToggle.addEventListener('click', () => {
+        const isOpen = previewToggle.getAttribute('aria-expanded') === 'true';
+        previewToggle.setAttribute('aria-expanded', String(!isOpen));
+        previewBody.classList.toggle('open', !isOpen);
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          // ignore
+        }
+        renderHistory();
+        showToast('已清空本机记录');
+      });
+
+      // Init
+      syncUI();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
